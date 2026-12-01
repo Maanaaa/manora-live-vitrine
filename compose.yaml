@@ -1,0 +1,11 @@
+name: manora-live-vitrine
+
+services:
+  vitrine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: manora-live-vitrine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:10017:8080"
