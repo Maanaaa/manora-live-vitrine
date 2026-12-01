@@ -38,12 +38,22 @@ const bricks = [
   {
     n: '4',
     t: 'App mobile',
-    role: 'Une app, deux modes : invité (galerie en direct, partage) et borne (tablette : caméra, décompte, QR).',
+    role: 'Une app, trois modes : invité (galerie en direct, partage), borne (tablette : caméra, décompte, QR) et hôte (organisateur : liste des capteurs en direct, historique, commande de la prise, notifications envoyées par les règles).',
     tech: 'Expo SDK 57, React Native, TypeScript, expo-router, MediaPipe',
-    why: 'Quatre façons de lancer le décompte : toucher, capteur de présence, télécommande ou main levée, sans qu’aucune image ne quitte la tablette.',
+    why: 'Quatre façons de lancer le décompte : toucher, capteur de présence, bouton sans fil Zigbee ou main levée, sans qu’aucune image ne quitte la tablette.',
     repo: `${gh}/manora-live-mobile`,
     adr: `${gh}/manora-live-mobile/tree/main/docs/adr`,
     name: 'manora-live-mobile',
+  },
+  {
+    n: '5',
+    t: 'Vitrine',
+    role: 'Ce site : présentation du projet, parcours, technique, RGPD et documentation d’installation.',
+    tech: 'Astro, site statique, Plus Jakarta Sans, nginx dans Docker',
+    why: 'Du HTML statique sans framework côté navigateur : rapide, accessible, servi en HTTPS.',
+    repo: `${gh}/manora-live-vitrine`,
+    adr: `${gh}/manora-live-vitrine/tree/main/docs/adr`,
+    name: 'manora-live-vitrine',
   },
 ];
 const hardware = [
@@ -51,7 +61,7 @@ const hardware = [
   { t: 'Clé Zigbee Sonoff Dongle Plus', d: 'ZBDongle-P, puce TI CC2652P, en USB', k: '' },
   { t: 'Prise connectée SONOFF S60ZBTPF', d: 'Allume la lumière de la borne, mesure puissance, tension, énergie', k: 'Appairée' },
   { t: 'Capteur de présence', d: 'Lance le décompte quand quelqu’un reste devant la borne 5 secondes', k: 'Prévu' },
-  { t: 'Télécommande Zigbee', d: 'Lance la photo ; peut aussi mettre la borne en veille ou la réveiller', k: 'Prévu' },
+  { t: 'Bouton sans fil Zigbee (télécommande)', d: 'Lance la photo à distance ; peut aussi mettre la borne en veille ou la réveiller', k: 'Prévu' },
   { t: 'Caméra de la tablette', d: 'Détecte le bras levé (MediaPipe, sur l’appareil) : un détecteur sans Zigbee', k: '' },
   { t: 'Tablette', d: 'L’écran tactile de la borne (app en mode borne)', k: '' },
   { t: 'Téléphones des invités', d: 'App en mode invité, ou simple navigateur pour une photo', k: '' },
@@ -60,7 +70,7 @@ const hardware = [
 <section class="section stack" id="technique">
   <div class="wrap">
     <p class="eyebrow" data-reveal>La technique</p>
-    <h2 class="h2 split">Quatre briques, <span class="serif">quatre dépôts publics.</span></h2>
+    <h2 class="h2 split">Cinq briques, <span class="serif">cinq dépôts publics.</span></h2>
     <p class="lead" data-reveal style="--d:200">
       Chaque brique a son dépôt GitHub, son README et ses décisions d’architecture (ADR) datées&nbsp;: le « pourquoi » de chaque choix y est écrit.
     </p>
@@ -100,7 +110,7 @@ const hardware = [
     <div class="ops">
       <div>
         <h3 class="h3">Hébergement et déploiement</h3>
-        <p>L’API et le back-office tournent sur mon serveur (VPS Contabo), derrière nginx avec un certificat Let’s Encrypt. Les stacks Portainer sont branchées sur GitHub : chaque fusion sur <code>main</code> lance la CI, puis un webhook redéploie.</p>
+        <p>L’API, le back-office et cette vitrine tournent sur mon serveur (VPS Contabo), derrière nginx avec un certificat Let’s Encrypt. Les stacks Portainer sont branchées sur GitHub : chaque fusion sur <code>main</code> lance la CI, puis un webhook redéploie.</p>
       </div>
       <div>
         <h3 class="h3">Qualité</h3>
