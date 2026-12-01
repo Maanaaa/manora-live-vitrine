@@ -15,6 +15,23 @@ npm run preview  # http://localhost:4321, sert dist/
 
 - `/` : présentation, parcours d'un invité, capteurs et règles, architecture, technique (briques, matériel, dépôts), RGPD, galerie, démo, FAQ, contact
 - `/installation` : documentation d'installation de la borne
+- `/soutenance` : support de soutenance (diapositives, non indexé, hors sitemap)
+
+## Support de soutenance
+
+`/soutenance` reprend le contenu de la vitrine en 12 diapositives 16:9 (1920 × 1080, mises à l'échelle de la fenêtre) : titre, constat, réponse, parcours d'un invité, appareils et règles, architecture, app et ses trois modes, temps réel, back-office, RGPD, démo, questions. La page n'a ni en-tête ni pied de page du site, porte `noindex, nofollow` et est exclue du sitemap.
+
+- Clavier : `→`, `Espace` ou `Page suivante` pour avancer ; `←` ou `Page précédente` pour reculer ; `Début` et `Fin` pour la première et la dernière diapositive. Balayage au doigt sur tablette.
+- Lien direct vers une diapositive : `/soutenance#6`.
+- Sans animations si « réduire les animations » est activé ; à l'impression, une diapositive par page, fonds imprimés, sans la navigation.
+- PDF : [`docs/soutenance/manora-live-soutenance.pdf`](docs/soutenance/manora-live-soutenance.pdf) (12 pages, 1920 × 1080).
+
+Régénérer le PDF : `npm run build && npm run preview`, puis imprimer `http://localhost:4321/soutenance` depuis Chrome (« Enregistrer au format PDF », marges aucune, graphiques d'arrière-plan cochés), ou avec Puppeteer :
+
+```js
+await page.goto('http://localhost:4321/soutenance', { waitUntil: 'networkidle0' });
+await page.pdf({ path: 'docs/soutenance/manora-live-soutenance.pdf', width: '1920px', height: '1080px', printBackground: true, preferCSSPageSize: true });
+```
 
 ## À compléter
 
