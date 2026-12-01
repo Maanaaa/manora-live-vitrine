@@ -1,8 +1,7 @@
 ---
 const devices = [
   { n: 'Prise connectée', st: 'appairée' },
-  { n: 'Présence', st: 'prévu' },
-  { n: 'Télécommande', st: 'prévu' },
+  { n: 'Bouton sans fil', st: 'prévu' },
   { n: 'Caméra (geste)', st: 'sur la tablette' },
   { n: 'Tout autre capteur', st: '' },
 ];
@@ -30,8 +29,8 @@ const json = [
   ['k', '  "terminal"', ': ', 'v', '"pi-manora",'],
   ['k', '  "device"', ': ', 'v', '"0x00158d0001a2b3c4",'],
   ['k', '  "readings"', ': {'],
-  ['k', '    "occupancy"', ': ', 'v', 'true,'],
-  ['k', '    "battery"', ': ', 'v', '92'],
+  ['k', '    "power"', ': ', 'v', '8.2,'],
+  ['k', '    "energy"', ': ', 'v', '0.41'],
   ['p', '  },'],
   ['k', '  "ts"', ': ', 'v', '"2026-11-12T23:02:07Z"'],
   ['p', '}'],
@@ -59,7 +58,7 @@ const jsonHtml = json
 
     <div class="diagram" data-inview>
       <div class="col devices" data-reveal="left">
-        <p class="col-t">Détecteurs et appareils</p>
+        <p class="col-t">Boutons, prise et appareils</p>
         <ul>
           {devices.map((d, i) => <li style={`--k:${i}`}><span class="led"></span>{d.n}{d.st && <small>{d.st}</small>}</li>)}
         </ul>
