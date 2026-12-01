@@ -6,7 +6,7 @@ const gh = 'https://github.com/Maanaaa/manora-live-api/blob/main/docs/adr/0005-d
     <p class="eyebrow" data-reveal>Vie privée et RGPD</p>
     <h2 class="h2 split">Peu de données, <span class="serif">gardées peu de temps.</span></h2>
     <p class="lead" data-reveal style="--d:200">
-      Les photos d’invités et les mesures des capteurs sont des données personnelles. Voici ce qui est enregistré, et combien de temps.
+      Les photos d’invités et les données de la borne (appuis sur le bouton, état et consommation de la prise) méritent d’être protégées. Voici ce qui est enregistré, et combien de temps.
     </p>
 
     <div class="cards">
@@ -16,6 +16,7 @@ const gh = 'https://github.com/Maanaaa/manora-live-api/blob/main/docs/adr/0005-d
         <ul>
           <li>Un invité n’a ni e-mail ni mot de passe : seulement un identifiant lié à l’événement, avec un nom facultatif.</li>
           <li>Mots de passe hachés, clés d’API gardées sous forme d’empreinte uniquement.</li>
+          <li>Aucune image de la caméra n’est envoyée pour détecter la main levée : l’analyse se fait sur la tablette.</li>
           <li>Les photos sont des fichiers à adresse aléatoire, listés seulement pour les invités de l’événement.</li>
         </ul>
       </article>
@@ -24,7 +25,7 @@ const gh = 'https://github.com/Maanaaa/manora-live-api/blob/main/docs/adr/0005-d
         <h3 class="h3">30 jours, purge automatique</h3>
         <ul>
           <li>Les mesures des capteurs et le journal plus vieux que <strong>30 jours</strong> sont supprimés chaque jour.</li>
-          <li>30 jours suffisent pour comprendre un incident après une soirée, sans garder un historique de présence plus longtemps que nécessaire. La durée se règle par variable.</li>
+          <li>30 jours suffisent pour comprendre un incident après une soirée, sans garder l'historique des appuis et des mesures plus longtemps que nécessaire. La durée se règle par variable.</li>
           <li><strong>Les photos ne sont pas purgées automatiquement</strong> : leur auteur, l’hôte ou l’administrateur les supprime, et les fichiers sont alors effacés.</li>
         </ul>
       </article>
