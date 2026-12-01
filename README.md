@@ -7,7 +7,8 @@ Astro, site statique, charte Manora.
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm run build    # site statique dans dist/, à déposer sur le VPS
+npm run build    # site statique dans dist/ (sitemap et robots.txt inclus)
+npm run preview  # http://localhost:4321, sert dist/
 ```
 
 ## Pages
@@ -21,6 +22,38 @@ Dans `src/config.ts` :
 
 - `contactEmail` : l'adresse de réservation
 - `demoVideo` : la vidéo de démonstration (ex. `/demo-manora-live.mp4` déposée dans `public/`). Vide, la section affiche un encart « bientôt disponible ».
+
+## Déploiement
+
+Même chaîne que le back-office (voir [ADR 0001](docs/adr/0001-deploiement.md)) : `https://live.manora-photo.fr`.
+
+- `Dockerfile` : build Astro (`node:24-slim`) puis `nginxinc/nginx-unprivileged` (port 8080, `nginx.conf`).
+- `compose.yaml` : conteneur `manora-live-vitrine` sur `127.0.0.1:10017`. En local : `docker compose up -d --build`, puis http://127.0.0.1:10017.
+- `.github/workflows/ci.yml` : build, build de l'image, gitleaks. `deploy.yml` : webhook Portainer après CI verte sur `main`.
+
+Mise en service (une fois) :
+
+1. DNS : enregistrement `live` vers le VPS.
+2. Nginx du VPS : `live.manora-photo.fr` vers `127.0.0.1:10017`, certificat Let's Encrypt (`certbot --nginx -d live.manora-photo.fr`).
+3. Portainer : stack Git `manora-live-vitrine` sur `main` (`compose.yaml`), avec webhook activé.
+4. GitHub : secret `PORTAINER_WEBHOOK_URL` (URL du webhook) dans le dépôt.
+
+Ensuite, chaque fusion sur `main` redéploie le site.
+
+## Vidéo de démonstration
+
+Déposer le fichier dans `public/` (ex. `public/demo-manora-live.mp4`) puis renseigner `demoVideo: '/demo-manora-live.mp4'` dans `src/config.ts`. Tant que c'est vide, la section affiche « bientôt disponible ».
+
+## Lighthouse
+
+Mesuré en local sur le build (`npm run preview`, Chrome headless, Lighthouse 12+). Rapports HTML dans [`docs/lighthouse/`](docs/lighthouse/).
+
+| Page d'accueil | Performance | Accessibilité | Bonnes pratiques | SEO |
+| --- | --- | --- | --- | --- |
+| [Mobile](docs/lighthouse/accueil-mobile.report.html) | 96 | 96 | 100 | 100 |
+| [Bureau](docs/lighthouse/accueil-desktop.report.html) | 99 | 96 | 100 | 100 |
+
+Reste signalé : le contraste de textes à l'état « avant apparition » des animations au défilement (ils atteignent leur couleur finale en défilant). À refaire sur l'URL publique une fois déployé.
 
 ## Charte et motion
 
