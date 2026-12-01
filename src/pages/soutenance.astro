@@ -99,7 +99,7 @@ const steps = [
           <ul class="answers">
             <li><span class="ai">QR</span><div><b>Un QR code</b><span>Sa photo sur son téléphone, tout de suite</span></div></li>
             <li><span class="ai live"><i></i></span><div><b>Une galerie en direct</b><span>Elle se remplit pendant la fête</span></div></li>
-            <li><span class="ai si">SI</span><div><b>Des règles</b><span>« si… alors… » : la borne réagit seule</span></div></li>
+            <li><span class="ai si">SI</span><div><b>Des règles</b><span>«&nbsp;si…&nbsp;alors…&nbsp;» : la borne réagit seule</span></div></li>
           </ul>
         </div>
         <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(3)} / {total}</span></footer>
@@ -327,6 +327,7 @@ const steps = [
                 <div class="hrow"><div><b>Prise connectée</b><small>8 W · allumée</small></div><span class="switch on"></span></div>
                 <div class="hrow"><div><b>Bouton sans fil</b><small>dernier appui 23:02</small></div><span class="pill-ok">OK</span></div>
                 <div class="hnotif"><b>Règle déclenchée</b><small>Appui sur le bouton</small></div>
+                <div class="hnotif"><b>Nouvelle photo</b><small>Galerie en direct</small></div>
               </div>
             </div>
             <span class="kind-l">Mode hôte</span>
@@ -509,6 +510,14 @@ const steps = [
   const slides = Array.from(deck.querySelectorAll<HTMLElement>('[data-slide]'));
   const counter = deck.querySelector<HTMLElement>('[data-counter]')!;
   let current = 0;
+  // Barre de navigation : cachée pendant la présentation, visible 2 s après un mouvement de souris.
+  const ui = document.querySelector<HTMLElement>('.ui');
+  let uiTimer = 0;
+  window.addEventListener('mousemove', () => {
+    ui?.classList.add('show');
+    clearTimeout(uiTimer);
+    uiTimer = window.setTimeout(() => ui?.classList.remove('show'), 2000);
+  });
 
   deck.classList.add('is-js');
 
@@ -625,7 +634,8 @@ const steps = [
     opacity: .4;
     transition: opacity .3s;
   }
-  .ui:hover, .ui:focus-within { opacity: 1; }
+  .ui { opacity: 0; transition: opacity .3s; }
+  .ui:hover, .ui:focus-within, .ui.show { opacity: 1; }
   .ui button { width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
   .ui button:hover { background: rgba(255, 255, 255, .15); }
   .counter { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
