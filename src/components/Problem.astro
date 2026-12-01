@@ -6,7 +6,7 @@ const words = answer.split(' ');
 <section class="section problem" id="probleme">
   <div class="wrap">
     <p class="eyebrow" data-reveal>Le constat</p>
-    <h2 class="h2 split">Une belle soirée, <span class="serif">deux soucis</span> qui reviennent.</h2>
+    <h2 class="h2 split">Une belle soirée, <span class="serif">un souci</span> qui revient.</h2>
 
     <div class="cards">
       <article class="card" data-reveal data-inview>
@@ -20,22 +20,6 @@ const words = answer.split(' ');
         <span class="num">01</span>
         <h3 class="h3">Les photos restent coincées dans la borne.</h3>
         <p>Aujourd'hui, les photos sont envoyées après l'événement. Pendant la soirée, les invités ne peuvent ni les garder ni les partager, et repartent les mains vides.</p>
-      </article>
-
-      <article class="card card--mint" data-reveal data-inview style="--d:150">
-        <div class="viz viz-alert" aria-hidden="true">
-          <div class="box">
-            <span class="eye"></span>
-          </div>
-          <div class="pings">
-            <span>Allumée depuis 3 h</span>
-            <span>Inutilisée depuis 40 min</span>
-            <span>Lumière restée allumée</span>
-          </div>
-        </div>
-        <span class="num">02</span>
-        <h3 class="h3">Pendant la soirée, personne ne la surveille.</h3>
-        <p>La borne reste allumée pour rien, lumière comprise, sans que le client qui l'a louée ne le sache.</p>
       </article>
     </div>
 
@@ -76,7 +60,8 @@ const words = answer.split(' ');
 
   .cards {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    max-width: 720px;
     gap: 24px;
     margin-top: 60px;
   }
