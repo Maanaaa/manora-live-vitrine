@@ -1,0 +1,1001 @@
+---
+/**
+ * Support de soutenance : le contenu de la vitrine découpé en diapositives 16:9.
+ * Clavier : → / Espace / Page suivante, ← / Page précédente, Début, Fin.
+ * Lien direct : /soutenance#4. Impression : une diapositive par page (1920 × 1080).
+ */
+import { Image } from 'astro:assets';
+import Slides from '../layouts/Slides.astro';
+import Mark from '../components/Mark.astro';
+import Snap from '../components/Snap.astro';
+import borne from '../assets/photobooth-manora-mariage.jpg';
+import borneEcran from '../assets/borne-ecran-mariage.jpg';
+
+const total = 12;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// QR code décoratif (21 × 21), comme dans le parcours de la vitrine
+const N = 21;
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const finder = (x: number, y: number) =>
+  [[0, 0], [N - 7, 0], [0, N - 7]].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
+const cells: [number, number][] = [];
+for (let y = 0; y < N; y++)
+  for (let x = 0; x < N; x++) {
+    if (finder(x, y)) continue;
+    if (rnd() > 0.52) cells.push([x, y]);
+  }
+const finders = [[0, 0], [N - 7, 0], [0, N - 7]];
+
+const steps = [
+  { n: '01', title: 'Il lance la photo', text: "Il lève la main devant la caméra, touche l'écran ou appuie sur le bouton sans fil Zigbee : le décompte démarre.", tag: '3 déclencheurs' },
+  { n: '02', title: "La lumière s'allume", text: "Une règle commande la prise connectée : la lumière de la borne s'allume juste avant la photo, prise par la tablette.", tag: 'Prise connectée' },
+  { n: '03', title: 'Il scanne le QR code', text: 'Le QR code affiché ouvre sa photo sur son téléphone, directement dans le navigateur.', tag: 'QR code' },
+  { n: '04', title: 'Il la garde', text: 'Sa photo est sur son téléphone. Il suit la galerie de la soirée en direct et peut y ajouter les siennes.', tag: 'Galerie en direct' },
+];
+---
+<Slides title="Manora Live · Soutenance">
+  <div class="deck" data-deck>
+    <div class="stage" data-stage>
+
+      <!-- 1 · Titre -->
+      <section class="slide s-title" data-slide aria-label="Diapositive 1 : titre">
+        <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+        <div class="title-grid">
+          <div class="in">
+            <Mark size={130} />
+            <p class="eyebrow big">Soutenance · SAÉ IoT · BUT MMI 3</p>
+            <h1 class="h1 t-h1">Manora Live</h1>
+            <p class="t-sub">Les photos de la soirée, <span class="accent">en direct.</span></p>
+            <p class="t-lead">La borne photo connectée de Manora, location de bornes photo au Puy-en-Velay.</p>
+            <p class="t-author"><b>Théo Manya</b><span>IUT Clermont Auvergne</span></p>
+          </div>
+          <div class="visual in">
+            <div class="frame">
+              <Image src={borne} alt="La borne Manora installée dans une salle de réception en pierre" widths={[640, 900]} sizes="620px" loading="eager" />
+            </div>
+            <div class="card c-remote">
+              <span class="lamp-ic remote-ic">▶</span>
+              <div><b>Décompte lancé</b><small>Un appui sur le bouton</small></div>
+            </div>
+            <div class="card c-light">
+              <span class="lamp-ic"><span></span></span>
+              <div><b>Lumière allumée</b><small>Juste pour la photo</small></div>
+            </div>
+            <div class="notif">
+              <Image src={borneEcran} alt="" width={120} height={120} />
+              <div><b>Votre photo est prête</b><small>Galerie du mariage · à l'instant</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · Le constat -->
+      <section class="slide s-paper" data-slide aria-label="Diapositive 2 : le constat">
+        <div class="cols in">
+          <div>
+            <p class="eyebrow big">Le constat</p>
+            <h2 class="h2 sh2">Une belle soirée, <span class="accent">un souci</span> qui revient.</h2>
+            <p class="slead">Aujourd'hui, les photos sont envoyées <b>après l'événement</b>. Pendant la soirée, les invités ne peuvent ni les garder ni les partager, et repartent les mains vides.</p>
+          </div>
+          <article class="pcard">
+            <div class="viz-signal" aria-hidden="true">
+              <div class="stack"><i></i><i></i><i></i><span class="lock"></span></div>
+              <div class="upload"><span class="spinner"></span><span>Envoi prévu demain…</span></div>
+            </div>
+            <span class="num">01</span>
+            <h3>Les photos restent coincées dans la borne.</h3>
+          </article>
+        </div>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(2)} / {total}</span></footer>
+      </section>
+
+      <!-- 3 · La réponse -->
+      <section class="slide s-cream" data-slide aria-label="Diapositive 3 : la réponse">
+        <div class="in">
+          <p class="eyebrow big">La réponse</p>
+          <p class="answer">Un Raspberry Pi caché dans la borne écoute ses appareils et envoie tout, en temps réel, à une API hébergée sur serveur. Les invités récupèrent leurs photos d'un simple scan, et la borne <span class="accent">agit seule</span> grâce à des règles.</p>
+          <ul class="answers">
+            <li><span class="ai">QR</span><div><b>Un QR code</b><span>Sa photo sur son téléphone, tout de suite</span></div></li>
+            <li><span class="ai live"><i></i></span><div><b>Une galerie en direct</b><span>Elle se remplit pendant la fête</span></div></li>
+            <li><span class="ai si">SI</span><div><b>Des règles</b><span>« si… alors… » : la borne réagit seule</span></div></li>
+          </ul>
+        </div>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(3)} / {total}</span></footer>
+      </section>
+
+      <!-- 4 · Parcours d'un invité -->
+      <section class="slide s-cream" data-slide aria-label="Diapositive 4 : le parcours d'un invité">
+        <div class="in">
+          <p class="eyebrow big">Le parcours d'un invité</p>
+          <h2 class="h2 sh2">De la borne <span class="accent">au téléphone,</span> en quatre temps.</h2>
+        </div>
+        <ol class="steps in">
+          {steps.map((s, i) => (
+            <li class="step">
+              <div class="sv" aria-hidden="true">
+                {i === 0 && (
+                  <div class="scr scr-count">
+                    <Snap variant={0} people={2} />
+                    <span class="count">3</span>
+                    <span class="shutter"></span>
+                  </div>
+                )}
+                {i === 1 && (
+                  <div class="scr scr-lamp">
+                    <svg class="bulb" viewBox="0 0 48 64" width="72" height="96">
+                      <path class="glass on" d="M24 4a18 18 0 0 0-10 33c2 1.6 3 3.6 3 6v3h14v-3c0-2.4 1-4.4 3-6A18 18 0 0 0 24 4Z" />
+                      <rect x="17" y="49" width="14" height="4" rx="2" fill="#475569" />
+                      <rect x="19" y="55" width="10" height="4" rx="2" fill="#475569" />
+                    </svg>
+                    <span class="glow"></span>
+                  </div>
+                )}
+                {i === 2 && (
+                  <div class="scr scr-qr">
+                    <div class="polaroid"><Snap variant={0} people={2} /></div>
+                    <div class="qr">
+                      <svg viewBox={`-1 -1 ${N + 2} ${N + 2}`}>
+                        <rect x="-1" y="-1" width={N + 2} height={N + 2} fill="#fff" />
+                        {finders.map(([x, y]) => (
+                          <g>
+                            <rect x={x + .5} y={y + .5} width="6" height="6" fill="none" stroke="#132537" stroke-width="1" rx="1" />
+                            <rect x={x + 2} y={y + 2} width="3" height="3" fill="#132537" rx=".5" />
+                          </g>
+                        ))}
+                        {cells.map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="#132537" />)}
+                      </svg>
+                      <small>Scannez-moi</small>
+                    </div>
+                  </div>
+                )}
+                {i === 3 && (
+                  <div class="scr scr-gal">
+                    <p class="app-title">Galerie en direct <span class="live-dot"></span></p>
+                    <div class="gal">
+                      <span class="mine"><Snap variant={0} people={2} /><em>Votre photo</em></span>
+                      {[5, 1, 2, 3, 4].map((v, k) => <span><Snap variant={v} people={(k % 3) + 1} /></span>)}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <span class="n">Étape {s.n}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <span class="tag">{s.tag}</span>
+            </li>
+          ))}
+        </ol>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(4)} / {total}</span></footer>
+      </section>
+
+      <!-- 5 · Appareils et règles -->
+      <section class="slide s-dark" data-slide aria-label="Diapositive 5 : appareils et règles">
+        <div class="intro in">
+          <div>
+            <p class="eyebrow big">Appareils et règles</p>
+            <h2 class="h2 sh2">Une borne qui se <span class="mint">pilote</span> toute seule.</h2>
+          </div>
+          <p class="slead">Des appareils Zigbee discrets sont posés sur la borne. Chacun peut déclencher une règle simple, «&nbsp;si… alors…&nbsp;», créée dans le back-office.</p>
+        </div>
+        <div class="bento in">
+          <article class="tile">
+            <div class="viz" aria-hidden="true">
+              <div class="remote"><span class="btn-r"></span><span class="btn-r small"></span></div>
+            </div>
+            <span class="kind kind--c">Zigbee · commande</span>
+            <h3>Bouton sans fil</h3>
+            <ul class="rules"><li><span>Un appui</span><b>décompte lancé</b></li></ul>
+          </article>
+          <article class="tile">
+            <div class="viz" aria-hidden="true">
+              <svg class="bulb" viewBox="0 0 48 64" width="60" height="80">
+                <path class="glass on" d="M24 4a18 18 0 0 0-10 33c2 1.6 3 3.6 3 6v3h14v-3c0-2.4 1-4.4 3-6A18 18 0 0 0 24 4Z" />
+                <rect x="17" y="49" width="14" height="4" rx="2" fill="#475569" />
+                <rect x="19" y="55" width="10" height="4" rx="2" fill="#475569" />
+              </svg>
+              <span class="glow"></span>
+            </div>
+            <span class="kind kind--a">Zigbee · actionneur</span>
+            <h3>Prise connectée</h3>
+            <ul class="rules"><li><span>Avant la photo</span><b>lumière allumée</b></li></ul>
+            <p class="tile-p">Elle mesure aussi puissance et énergie.</p>
+          </article>
+          <article class="tile">
+            <div class="viz" aria-hidden="true">
+              <svg class="figure" viewBox="0 0 80 100" width="84" height="105">
+                <circle cx="40" cy="22" r="11" class="body" />
+                <path d="M40 34v34M40 68l-12 26M40 68l12 26M40 44l-17 16" class="body" />
+                <path class="arm" d="M40 44l17 0" />
+              </svg>
+              <span class="scan"></span>
+            </div>
+            <span class="kind">Tablette · sur l'appareil</span>
+            <h3>Caméra : main levée</h3>
+            <ul class="rules"><li><span>Bras levé 0,5 s</span><b>décompte</b></li></ul>
+            <p class="tile-p">Aucune image envoyée.</p>
+          </article>
+          <article class="tile">
+            <div class="viz" aria-hidden="true">
+              <div class="touch"><span class="tscreen"></span><span class="finger"></span></div>
+            </div>
+            <span class="kind">Tablette</span>
+            <h3>Écran tactile</h3>
+            <ul class="rules"><li><span>Un toucher</span><b>décompte</b></li></ul>
+          </article>
+        </div>
+        <p class="newdev in"><span class="cap">+</span> Un appareil Zigbee inconnu s'affiche tout seul, avec ses valeurs, et devient utilisable dans une règle sans toucher au code.</p>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(5)} / {total}</span></footer>
+      </section>
+
+      <!-- 6 · Architecture -->
+      <section class="slide s-paper" data-slide aria-label="Diapositive 6 : architecture">
+        <div class="in">
+          <p class="eyebrow big">Sous le capot</p>
+          <h2 class="h2 sh2">Du capteur à la galerie, <span class="accent">en temps réel.</span></h2>
+        </div>
+        <div class="diagram in">
+          <div class="col devices">
+            <p class="col-t">Appareils</p>
+            <ul>
+              <li><span class="led"></span>Bouton sans fil</li>
+              <li><span class="led"></span>Prise connectée</li>
+              <li class="dashed"><span class="led"></span>Tout autre appareil</li>
+            </ul>
+          </div>
+          <div class="link" aria-hidden="true"><span class="flow"></span><span class="lbl">Zigbee</span></div>
+          <div class="node dark">
+            <div class="node-head">
+              <span class="chip-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <div><p class="node-t">Raspberry Pi 4</p><p class="node-s">Dans la borne</p></div>
+            </div>
+            <ul class="svc">
+              <li>Zigbee2MQTT</li>
+              <li class="hl">MQTT · Mosquitto</li>
+              <li>Passerelle Node</li>
+            </ul>
+          </div>
+          <div class="link" aria-hidden="true"><span class="flow"></span><span class="lbl">HTTPS</span></div>
+          <div class="node dark api">
+            <div class="node-head">
+              <span class="srv-ic" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div><p class="node-t">VPS · API Node</p><p class="node-s">Derrière nginx, en HTTPS</p></div>
+            </div>
+            <ul class="svc">
+              <li>Fastify</li>
+              <li>SQLite</li>
+              <li>Moteur de règles</li>
+              <li>Photos</li>
+              <li class="hl">WebSocket</li>
+              <li>Notifications Expo</li>
+            </ul>
+          </div>
+          <div class="link" aria-hidden="true"><span class="flow"></span><span class="lbl">Temps réel</span></div>
+          <div class="col clients">
+            <p class="col-t">Interfaces</p>
+            <div class="cli"><b>App Expo</b><span>Borne, hôte, invité</span></div>
+            <div class="cli"><b>Back-office web</b><span>React : parc, règles</span></div>
+            <div class="cli"><b>Page photo</b><span>Ouverte par le QR code</span></div>
+          </div>
+        </div>
+        <ul class="whys in">
+          <li><b>MQTT reste dans la borne</b><p>Mosquitto tourne sur le Pi : la passerelle lit les messages des appareils et les traduit dans un format commun.</p></li>
+          <li><b>Une seule porte d'entrée</b><p>Les interfaces ne parlent qu'à l'API, jamais directement au Pi.</p></li>
+          <li><b>Si Internet coupe</b><p>Les mesures sont gardées sur le Pi et renvoyées au retour du réseau.</p></li>
+        </ul>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(6)} / {total}</span></footer>
+      </section>
+
+      <!-- 7 · L'app et ses trois modes -->
+      <section class="slide s-cream" data-slide aria-label="Diapositive 7 : l'app et ses trois modes">
+        <div class="intro in">
+          <div>
+            <p class="eyebrow big">L'app mobile</p>
+            <h2 class="h2 sh2">Une app, <span class="accent">trois modes.</span></h2>
+          </div>
+          <p class="slead">React Native avec Expo : la même application sert la tablette de la borne, l'organisateur et les invités.</p>
+        </div>
+        <div class="modes in">
+          <article class="mode">
+            <div class="device tablet" aria-hidden="true">
+              <div class="d-screen scr-qr">
+                <div class="polaroid"><Snap variant={2} people={3} /></div>
+                <div class="qr">
+                  <svg viewBox={`-1 -1 ${N + 2} ${N + 2}`}>
+                    <rect x="-1" y="-1" width={N + 2} height={N + 2} fill="#fff" />
+                    {finders.map(([x, y]) => (
+                      <g>
+                        <rect x={x + .5} y={y + .5} width="6" height="6" fill="none" stroke="#132537" stroke-width="1" rx="1" />
+                        <rect x={x + 2} y={y + 2} width="3" height="3" fill="#132537" rx=".5" />
+                      </g>
+                    ))}
+                    {cells.map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="#132537" />)}
+                  </svg>
+                  <small>Scannez-moi</small>
+                </div>
+              </div>
+            </div>
+            <span class="kind-l">Mode borne</span>
+            <h3>La tablette</h3>
+            <p>Caméra, décompte, photo et QR code.</p>
+          </article>
+          <article class="mode">
+            <div class="device phone" aria-hidden="true">
+              <div class="d-screen host">
+                <p class="app-title">Ma borne <span class="live-dot"></span></p>
+                <div class="hrow"><div><b>Prise connectée</b><small>8 W · allumée</small></div><span class="switch on"></span></div>
+                <div class="hrow"><div><b>Bouton sans fil</b><small>dernier appui 23:02</small></div><span class="pill-ok">OK</span></div>
+                <div class="hnotif"><b>Règle déclenchée</b><small>Appui sur le bouton</small></div>
+              </div>
+            </div>
+            <span class="kind-l">Mode hôte</span>
+            <h3>L'organisateur</h3>
+            <p>Capteurs en direct, commande de la prise, notifications.</p>
+          </article>
+          <article class="mode">
+            <div class="device phone" aria-hidden="true">
+              <div class="d-screen scr-gal">
+                <p class="app-title">Galerie en direct <span class="live-dot"></span></p>
+                <div class="gal">
+                  <span class="mine"><Snap variant={0} people={2} /><em>Votre photo</em></span>
+                  {[5, 1, 2, 3, 4, 2, 1].map((v, k) => <span><Snap variant={v} people={(k % 3) + 1} /></span>)}
+                </div>
+              </div>
+            </div>
+            <span class="kind-l">Mode invité</span>
+            <h3>Les invités</h3>
+            <p>Galerie en direct, ajout de ses propres photos.</p>
+          </article>
+        </div>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(7)} / {total}</span></footer>
+      </section>
+
+      <!-- 8 · Temps réel -->
+      <section class="slide s-paper" data-slide aria-label="Diapositive 8 : temps réel">
+        <div class="in">
+          <p class="eyebrow big">Temps réel</p>
+          <h2 class="h2 sh2">Un canal, <span class="accent">des applis abonnées.</span></h2>
+          <p class="slead wide">Les applis ouvrent un canal WebSocket vers l'API et s'abonnent à leur soirée. Dès qu'une photo arrive ou qu'une règle se déclenche, l'API pousse l'information : rien à rafraîchir.</p>
+        </div>
+        <div class="rt in">
+          <div class="rt-src">
+            <p class="col-t">Événements</p>
+            <span class="ev">Photo prise par la borne</span>
+            <span class="ev">Photo ajoutée par un invité</span>
+            <span class="ev">Règle déclenchée</span>
+            <span class="ev">État de la prise</span>
+          </div>
+          <div class="rt-hub">
+            <span class="srv-ic" aria-hidden="true"><i></i><i></i><i></i></span>
+            <b>API</b>
+            <span class="ws">Canal WebSocket</span>
+          </div>
+          <div class="rt-out">
+            <div class="out out-gal">
+              <p class="col-t">Galerie en direct · invités</p>
+              <div class="strip">
+                <span class="new"><Snap variant={0} people={2} /><em>Nouvelle</em></span>
+                {[3, 1, 5, 2].map((v, k) => <span><Snap variant={v} people={(k % 3) + 1} /></span>)}
+              </div>
+            </div>
+            <div class="out out-notif">
+              <p class="col-t">Notifications · organisateur</p>
+              <div class="feed">
+                <div class="nt"><span class="ic sun">✓</span><div><b>Règle déclenchée</b><small>Appui sur le bouton</small></div></div>
+                <div class="nt"><span class="ic">☾</span><div><b>Lumière allumée</b><small>Prise connectée activée</small></div></div>
+              </div>
+              <p class="note">App fermée : la règle envoie une notification push (Expo).</p>
+            </div>
+          </div>
+        </div>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(8)} / {total}</span></footer>
+      </section>
+
+      <!-- 9 · Back-office -->
+      <section class="slide s-dark" data-slide aria-label="Diapositive 9 : back-office">
+        <div class="in">
+          <p class="eyebrow big">Back-office</p>
+          <h2 class="h2 sh2">Des règles <span class="mint">sans toucher au code.</span></h2>
+        </div>
+        <div class="bo in">
+          <div class="rule-card">
+            <div class="rc-bar"><i></i><i></i><i></i><span>admin.live.manora-photo.fr · Règles</span></div>
+            <div class="rc-body">
+              <p class="rc-name">Bouton → photo <span class="on-badge">active</span></p>
+              <div class="rc-line"><span class="rc-k">SI</span><span class="chip">Bouton sans fil</span><span class="chip">appui</span></div>
+              <div class="rc-line"><span class="rc-k">ALORS</span><span class="chip c">lancer le décompte</span></div>
+              <div class="rc-line"><span class="rc-k">ET</span><span class="chip c">allumer la prise</span></div>
+              <div class="rc-line"><span class="rc-k">ET</span><span class="chip c">notifier l'organisateur</span></div>
+            </div>
+          </div>
+          <ul class="bo-list">
+            <li><b>Enregistrées sur le serveur</b><span>Elles s'appliquent aussitôt, sans redéployer quoi que ce soit.</span></li>
+            <li><b>Parc d'appareils et appairage</b><span>Un appareil inconnu s'affiche selon ses valeurs, jamais selon son modèle.</span></li>
+            <li><b>Utilisateurs, journal, clés des bornes</b><span>Une interface web en React, hébergée sur le VPS.</span></li>
+          </ul>
+        </div>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(9)} / {total}</span></footer>
+      </section>
+
+      <!-- 10 · RGPD -->
+      <section class="slide s-paper" data-slide aria-label="Diapositive 10 : RGPD">
+        <div class="in">
+          <p class="eyebrow big">Vie privée et RGPD</p>
+          <h2 class="h2 sh2">Peu de données, <span class="accent">gardées peu de temps.</span></h2>
+        </div>
+        <div class="pcards in">
+          <article>
+            <span class="k">Collecté</span>
+            <h3>Le strict nécessaire</h3>
+            <ul>
+              <li>Un invité n'a <b>ni e-mail ni mot de passe</b> : un identifiant lié à l'événement, un nom facultatif.</li>
+              <li>Mots de passe hachés, clés d'API gardées sous forme d'empreinte.</li>
+            </ul>
+          </article>
+          <article>
+            <span class="k">Conservation</span>
+            <h3>30 jours, purge automatique</h3>
+            <ul>
+              <li>Mesures des capteurs et journal de plus de <b>30 jours</b> supprimés chaque jour.</li>
+              <li>Les photos sont supprimées par leur auteur, l'hôte ou l'administrateur.</li>
+            </ul>
+          </article>
+          <article>
+            <span class="k">Sur la tablette</span>
+            <h3>La main levée reste chez vous</h3>
+            <ul>
+              <li>La détection de la main levée se fait <b>sur la tablette</b>.</li>
+              <li>Aucune image n'est envoyée pour cette détection.</li>
+            </ul>
+          </article>
+        </div>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(10)} / {total}</span></footer>
+      </section>
+
+      <!-- 11 · Démo -->
+      <section class="slide s-cream" data-slide aria-label="Diapositive 11 : démo">
+        <div class="in">
+          <p class="eyebrow big">Démo en direct</p>
+          <h2 class="h2 sh2">La borne <span class="accent">en action.</span></h2>
+        </div>
+        <ol class="demo in">
+          <li>
+            <span class="dn">1</span>
+            <h3>Une photo, de bout en bout</h3>
+            <p class="flowline"><span>Bouton</span><span>Photo</span><span>QR code</span><span>Galerie en direct</span></p>
+          </li>
+          <li>
+            <span class="dn">2</span>
+            <h3>Une règle, une notification</h3>
+            <p class="flowline"><span>Appui</span><span>Règle</span><span>Notification à l'organisateur</span></p>
+          </li>
+          <li>
+            <span class="dn">3</span>
+            <h3>La prise depuis l'app</h3>
+            <p class="flowline"><span>Mode hôte</span><span>Lumière allumée ou éteinte</span></p>
+          </li>
+        </ol>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(11)} / {total}</span></footer>
+      </section>
+
+      <!-- 12 · Merci -->
+      <section class="slide s-end" data-slide aria-label="Diapositive 12 : merci">
+        <div class="end in">
+          <Mark size={170} />
+          <h2 class="h1 end-h">Merci. <span class="accent">Des questions ?</span></h2>
+          <ul class="urls">
+            <li><span>Site</span><b>live.manora-photo.fr</b></li>
+            <li><span>Back-office</span><b>admin.live.manora-photo.fr</b></li>
+            <li><span>Dépôts</span><b>github.com/Maanaaa</b></li>
+          </ul>
+          <p class="t-author"><b>Théo Manya</b><span>Manora · SAÉ IoT · BUT MMI 3 · IUT Clermont Auvergne</span></p>
+        </div>
+        <footer class="sf"><span>Manora Live · Soutenance</span><span>{pad(12)} / {total}</span></footer>
+      </section>
+    </div>
+
+    <nav class="ui" aria-label="Navigation des diapositives">
+      <button type="button" data-prev aria-label="Diapositive précédente">←</button>
+      <span class="counter" data-counter aria-live="polite">1 / {total}</span>
+      <button type="button" data-next aria-label="Diapositive suivante">→</button>
+    </nav>
+  </div>
+</Slides>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('[data-deck]')!;
+  const stage = deck.querySelector<HTMLElement>('[data-stage]')!;
+  const slides = Array.from(deck.querySelectorAll<HTMLElement>('[data-slide]'));
+  const counter = deck.querySelector<HTMLElement>('[data-counter]')!;
+  let current = 0;
+
+  deck.classList.add('is-js');
+
+  const fit = () => {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.setProperty('--s', String(s));
+  };
+
+  const fromHash = () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    return Number.isFinite(n) ? Math.min(Math.max(n, 1), slides.length) - 1 : 0;
+  };
+
+  const show = (i: number, updateHash = true) => {
+    current = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, k) => {
+      const on = k === current;
+      s.classList.toggle('is-current', on);
+      s.toggleAttribute('inert', !on);
+      s.setAttribute('aria-hidden', String(!on));
+    });
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    if (updateHash && location.hash !== `#${current + 1}`) {
+      history.replaceState(null, '', `#${current + 1}`);
+    }
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' '];
+    const prev = ['ArrowLeft', 'ArrowUp', 'PageUp'];
+    if (next.includes(e.key)) { e.preventDefault(); show(current + 1); }
+    else if (prev.includes(e.key)) { e.preventDefault(); show(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+  });
+  deck.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1));
+  deck.querySelector('[data-next]')!.addEventListener('click', () => show(current + 1));
+  window.addEventListener('hashchange', () => show(fromHash(), false));
+  window.addEventListener('resize', fit);
+
+  // Balayage tactile
+  let x0: number | null = null;
+  deck.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  deck.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  // À l'impression, toutes les diapositives redeviennent accessibles
+  window.addEventListener('beforeprint', () => slides.forEach((s) => { s.removeAttribute('inert'); s.removeAttribute('aria-hidden'); }));
+  window.addEventListener('afterprint', () => show(current, false));
+
+  fit();
+  show(fromHash(), false);
+</script>
+
+<style>
+  /* ── Cadre : scène 1920 × 1080 mise à l'échelle et centrée ─────────── */
+  .deck { position: fixed; inset: 0; overflow: hidden; }
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--s, .5));
+    transform-origin: center;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    padding: 96px 120px 110px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 56px;
+    color: var(--ink);
+  }
+  .deck.is-js .slide { visibility: hidden; }
+  .deck.is-js .slide.is-current { visibility: visible; }
+
+  /* Entrée douce : seulement un léger glissement, jamais d'opacité nulle */
+  .slide.is-current .in { animation: rise .7s var(--ease-out) both; }
+  .slide.is-current .in + .in { animation-delay: .08s; }
+  .slide.is-current .in + .in + .in { animation-delay: .16s; }
+  @keyframes rise { from { transform: translateY(28px); } to { transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide *, .slide *::before, .slide *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* Interface de navigation */
+  .ui {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 99px;
+    background: rgba(19, 37, 55, .78);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 10;
+    opacity: .4;
+    transition: opacity .3s;
+  }
+  .ui:hover, .ui:focus-within { opacity: 1; }
+  .ui button { width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
+  .ui button:hover { background: rgba(255, 255, 255, .15); }
+  .counter { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* Pied de diapositive */
+  .sf {
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .02em;
+  }
+  .s-dark .sf { color: rgba(255, 250, 241, .55); }
+
+  /* ── Fonds ── */
+  .s-paper { background: var(--paper); }
+  .s-cream { background: var(--cream-2); }
+  .s-dark { background: var(--ink); color: var(--cream-2); }
+  .s-dark .eyebrow { color: var(--sun); }
+  .s-end { background: var(--cream-2); }
+
+  /* ── Typo des diapositives ── */
+  .eyebrow.big { font-size: 22px; margin-bottom: 26px; }
+  .eyebrow.big::before { width: 34px; height: 3px; }
+  .sh2 { font-size: 84px; }
+  .accent { color: var(--coral); }
+  .t-sub .accent { white-space: nowrap; }
+  .mint { color: var(--mint); }
+  .slead { font-size: 32px; line-height: 1.45; color: var(--ink-light); max-width: 34ch; margin-top: 30px; }
+  .slead.wide { max-width: 62ch; font-size: 30px; }
+  .slead b { color: var(--ink); }
+  .s-dark .slead { color: rgba(255, 250, 241, .78); margin-top: 0; }
+  .col-t { font-size: 18px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  h3 { font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+
+  /* ── 1 · Titre ── */
+  .s-title { background: var(--cream-2); padding: 80px 120px; }
+  .bg { position: absolute; inset: 0; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .7; }
+  .b1 { width: 760px; height: 760px; background: var(--cream); top: -200px; left: -200px; }
+  .b2 { width: 640px; height: 640px; background: rgba(169, 222, 210, .55); bottom: -240px; right: 10%; }
+  .b3 { width: 420px; height: 420px; background: rgba(236, 92, 70, .18); top: 16%; right: -80px; }
+  .title-grid { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: 100px; align-items: center; height: 100%; }
+  .title-grid :global(.mark) { margin-bottom: 34px; }
+  .t-h1 { font-size: 150px; letter-spacing: -.05em; line-height: .95; }
+  .t-sub { font-size: 60px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin-top: 22px; }
+  .t-lead { font-size: 30px; color: var(--ink-light); margin-top: 34px; max-width: 30ch; }
+  .t-author { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-top: 48px; font-size: 28px; }
+  .t-author span { color: var(--muted); font-weight: 600; font-size: 24px; }
+
+  .visual { position: relative; height: 860px; width: 640px; justify-self: center; }
+  .frame {
+    position: absolute;
+    inset: 0;
+    border-radius: 320px 320px var(--radius) var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 22px 16px 16px;
+    background: rgba(255, 254, 251, .95);
+    border-radius: 22px;
+    box-shadow: var(--shadow-sm);
+    font-size: 22px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .card b, .notif b { display: block; font-weight: 800; }
+  .card small { color: var(--muted); font-size: 17px; font-weight: 500; }
+  .c-remote { top: 44%; right: -16%; }
+  .c-light { top: 6%; left: -12%; }
+  .lamp-ic { width: 50px; height: 50px; border-radius: 50%; background: var(--cream); display: grid; place-items: center; flex-shrink: 0; }
+  .lamp-ic span { width: 20px; height: 20px; border-radius: 6px; background: var(--sun); box-shadow: 0 0 14px 4px rgba(232, 168, 56, .55); }
+  .remote-ic { font-size: 24px; color: var(--wood); }
+  .notif {
+    position: absolute;
+    bottom: 7%;
+    left: -22%;
+    width: 400px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 14px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  .notif :global(img) { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; object-position: 50% 30%; }
+  .notif small { color: var(--mint); font-size: 17px; }
+
+  /* ── 2 · Constat ── */
+  .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 100px; align-items: center; }
+  .pcard { background: var(--cream-2); border: 1px solid var(--sand); border-radius: 30px; padding: 44px; }
+  .pcard h3 { font-size: 40px; }
+  .num { display: block; font-weight: 800; font-size: 34px; letter-spacing: -.03em; color: var(--terracotta); margin-bottom: 8px; }
+  .viz-signal {
+    height: 340px;
+    border-radius: 22px;
+    background: #fff;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+  }
+  .stack { position: relative; width: 150px; height: 150px; }
+  .stack i {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    border: 8px solid #fff;
+    box-shadow: 0 10px 24px rgba(19, 37, 55, .16);
+    background-image: linear-gradient(160deg, #f6c98b, var(--coral));
+    background-clip: content-box;
+  }
+  .stack i:nth-child(1) { transform: rotate(-14deg); }
+  .stack i:nth-child(2) { transform: rotate(7deg); background-image: linear-gradient(160deg, var(--mint), var(--teal)); }
+  .stack i:nth-child(3) { transform: rotate(-2deg); background-image: linear-gradient(160deg, var(--cream), var(--sun)); }
+  .lock { position: absolute; right: -20px; bottom: -16px; width: 52px; height: 42px; border-radius: 10px; background: var(--ink); z-index: 2; }
+  .lock::before { content: ""; position: absolute; left: 12px; top: -20px; width: 22px; height: 24px; border: 5px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; }
+  .upload { display: flex; align-items: center; gap: 14px; padding: 16px 26px; background: var(--cream); border-radius: 99px; font-size: 24px; font-weight: 700; color: var(--muted); }
+  .spinner { width: 24px; height: 24px; border-radius: 50%; border: 4px solid var(--sand); border-top-color: var(--coral); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── 3 · Réponse ── */
+  .answer { font-size: 58px; font-weight: 700; letter-spacing: -.03em; line-height: 1.22; max-width: 30ch; }
+  .answers { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 70px; }
+  .answers li { display: flex; align-items: center; gap: 22px; padding: 28px; border-radius: 26px; background: var(--paper); border: 1px solid var(--sand); }
+  .answers b { display: block; font-size: 30px; letter-spacing: -.02em; }
+  .answers li div span { font-size: 22px; color: var(--ink-light); }
+  .ai { flex-shrink: 0; width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: var(--ink); color: #fff; font-weight: 800; font-size: 24px; letter-spacing: .04em; }
+  .ai.live { background: var(--terracotta-soft); }
+  .ai.live i { width: 22px; height: 22px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 8px rgba(236, 92, 70, .2); }
+  .ai.si { background: var(--mint-soft); color: var(--teal); }
+
+  /* ── 4 · Parcours ── */
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .step { display: flex; flex-direction: column; }
+  .sv { height: 270px; margin-bottom: 22px; padding: 10px; }
+  .scr { position: relative; height: 100%; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 10px #0d151d, var(--shadow-sm); }
+  .n { font-size: 18px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--terracotta); }
+  .step h3 { font-size: 36px; margin: 8px 0 12px; }
+  .step p { font-size: 23px; line-height: 1.45; color: var(--ink-light); }
+  .tag { align-self: flex-start; margin-top: 18px; padding: 8px 18px; border-radius: 99px; background: var(--mint-soft); color: var(--teal); font-size: 18px; font-weight: 700; }
+
+  .scr-count :global(.snap) { position: absolute; inset: 0; }
+  .count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 130px; font-weight: 800; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, .3); }
+  .shutter { position: absolute; inset: 0; border: 6px solid rgba(255, 255, 255, .7); border-radius: 20px; }
+  .scr-lamp { background: #1d2a36; display: grid; place-items: center; }
+  .bulb { position: relative; z-index: 1; }
+  .glass { fill: #2a3743; stroke: rgba(255, 255, 255, .25); stroke-width: 2; }
+  .glass.on { fill: #fff6d5; }
+  .glow { position: absolute; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(232, 168, 56, .65), rgba(232, 168, 56, 0) 65%); left: 50%; top: 50%; margin: -115px 0 0 -115px; }
+  .scr-qr { display: flex; align-items: center; justify-content: center; gap: 22px; background: linear-gradient(180deg, #fff, var(--mint-soft)); }
+  .polaroid { width: 120px; height: 140px; padding: 7px 7px 24px; background: #fff; border-radius: 4px; box-shadow: 0 8px 20px rgba(19, 37, 55, .2); transform: rotate(-4deg); }
+  .qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .qr svg { width: 118px; height: 118px; border-radius: 6px; box-shadow: 0 0 0 5px #fff, 0 6px 16px rgba(19, 37, 55, .15); }
+  .qr small { font-size: 15px; font-weight: 800; color: var(--teal); }
+  .scr-gal { background: var(--cream-2); padding: 16px; }
+  .app-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); }
+  .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .gal span { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
+  .gal .mine { grid-column: span 2; grid-row: span 2; box-shadow: 0 0 0 3px var(--coral); }
+  .gal em, .strip em { position: absolute; left: 6px; bottom: 6px; font-style: normal; font-size: 13px; font-weight: 800; background: var(--coral); color: #fff; padding: 2px 8px; border-radius: 99px; }
+
+  /* ── 5 · Appareils ── */
+  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: end; }
+  .intro .sh2 { font-size: 76px; }
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .tile { display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 26px; background: var(--ink-light); border: 1px solid rgba(255, 250, 241, .08); }
+  .tile h3 { font-size: 32px; color: #fff; margin-bottom: 4px; }
+  .tile .viz { position: relative; height: 170px; border-radius: 18px; background: rgba(0, 0, 0, .2); display: grid; place-items: center; overflow: hidden; margin-bottom: 10px; }
+  .tile .glow { width: 190px; height: 190px; margin: -95px 0 0 -95px; }
+  .kind { font-size: 16px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mint); }
+  .kind--a { color: var(--coral-light); }
+  .kind--c { color: var(--sun); }
+  .tile-p { font-size: 20px; color: rgba(255, 250, 241, .7); }
+  .rules { list-style: none; }
+  .rules li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 22px; color: rgba(255, 250, 241, .8); }
+  .rules li::before { content: "SI"; font-size: 16px; font-weight: 800; letter-spacing: .1em; color: var(--mint); }
+  .rules b { color: #fff; font-weight: 700; padding: 4px 14px; border-radius: 99px; background: rgba(236, 92, 70, .28); }
+  .rules b::before { content: "→ "; color: var(--coral-light); }
+  .remote { width: 64px; height: 130px; border-radius: 32px; background: #f2f2f2; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 20px; }
+  .btn-r { width: 36px; height: 36px; border-radius: 50%; background: var(--coral); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
+  .btn-r.small { width: 20px; height: 20px; background: #d4d4d4; }
+  .figure .body { fill: none; stroke: var(--mint); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .figure circle.body { fill: rgba(169, 222, 210, .15); }
+  .figure .arm { fill: none; stroke: var(--coral); stroke-width: 4; stroke-linecap: round; transform-origin: 40px 44px; transform: rotate(-80deg); }
+  .scan { position: absolute; inset: 16px; border: 2px solid rgba(169, 222, 210, .35); border-radius: 12px; }
+  .touch { position: relative; width: 170px; height: 110px; }
+  .tscreen { position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(180deg, #fff, var(--cream-2)); box-shadow: 0 0 0 7px #05090d; }
+  .finger { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 10px rgba(236, 92, 70, .25), 0 0 0 22px rgba(236, 92, 70, .12); }
+  .newdev { display: flex; align-items: center; gap: 18px; font-size: 24px; color: rgba(255, 250, 241, .82); padding: 22px 28px; border-radius: 22px; background: linear-gradient(120deg, rgba(169, 222, 210, .14), rgba(169, 222, 210, .03)); border: 1px solid rgba(169, 222, 210, .22); }
+  .cap { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--terracotta-soft); color: var(--terracotta); font-weight: 800; font-size: 26px; }
+
+  /* ── 6 · Architecture ── */
+  .diagram { display: grid; grid-template-columns: 1fr 100px 1.15fr 100px 1.4fr 110px 1.1fr; align-items: center; }
+  .devices ul { list-style: none; display: grid; gap: 12px; }
+  .devices li { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--cream-2); border: 1px solid var(--sand); border-radius: 16px; font-size: 22px; font-weight: 700; }
+  .devices li.dashed { border-style: dashed; color: var(--muted); }
+  .led { width: 12px; height: 12px; border-radius: 50%; background: var(--mint); flex-shrink: 0; }
+  .link { position: relative; height: 60px; }
+  .flow { position: absolute; left: 8px; right: 8px; top: 50%; height: 3px; margin-top: -1.5px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 8px, transparent 8px 16px); }
+  .flow::after { content: ""; position: absolute; right: -4px; top: -6px; border-left: 12px solid rgba(19, 37, 55, .35); border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+  .lbl { position: absolute; left: 50%; bottom: calc(50% + 14px); transform: translateX(-50%); font-size: 17px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .node { border-radius: 26px; padding: 26px; position: relative; }
+  .node.dark { background: var(--ink); color: var(--cream-2); box-shadow: var(--shadow); }
+  .node.api { box-shadow: 0 0 0 3px var(--coral), var(--shadow); }
+  .node-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .chip-ic, .srv-ic { width: 54px; height: 54px; flex-shrink: 0; border-radius: 14px; background: var(--teal); display: grid; gap: 5px; padding: 12px; }
+  .chip-ic { grid-template-columns: 1fr 1fr; }
+  .srv-ic { background: var(--coral); grid-template-rows: repeat(3, 1fr); }
+  .chip-ic i { background: var(--mint); border-radius: 2px; }
+  .srv-ic i { background: rgba(255, 255, 255, .85); border-radius: 2px; }
+  .node-t { font-weight: 800; font-size: 27px; color: #fff; line-height: 1.15; }
+  .node-s { font-size: 18px; color: var(--mint); font-weight: 600; }
+  .svc { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .svc li { font-size: 19px; padding: 6px 13px; border-radius: 10px; background: rgba(255, 250, 241, .08); border: 1px solid rgba(255, 250, 241, .16); }
+  .svc li.hl { background: var(--coral); border-color: var(--coral); color: #fff; font-weight: 700; }
+  .clients { display: grid; gap: 12px; }
+  .clients .col-t { margin-bottom: 0; }
+  .cli { padding: 13px 18px; border-radius: 16px; background: var(--mint-soft); border: 1px solid var(--mint); font-size: 18px; line-height: 1.3; }
+  .cli b { display: block; font-size: 22px; }
+  .cli span { color: var(--ink-light); }
+  .whys { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .whys li { padding-left: 24px; border-left: 4px solid var(--coral); }
+  .whys b { font-size: 26px; letter-spacing: -.01em; }
+  .whys p { font-size: 22px; color: var(--ink-light); margin-top: 6px; }
+
+  /* ── 7 · Modes ── */
+  .modes { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 50px; align-items: end; }
+  .mode { display: flex; flex-direction: column; }
+  .mode h3 { font-size: 36px; margin: 6px 0 8px; }
+  .mode p { font-size: 23px; color: var(--ink-light); }
+  .kind-l { font-size: 18px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--terracotta); margin-top: 28px; }
+  .device { background: var(--ink); padding: 14px; box-shadow: var(--shadow); }
+  .device.tablet { height: 340px; border-radius: 30px; }
+  .device.phone { height: 440px; width: 300px; border-radius: 40px; padding: 12px; }
+  .d-screen { height: 100%; border-radius: 18px; overflow: hidden; }
+  .phone .d-screen { border-radius: 26px; }
+  .tablet .scr-qr { gap: 40px; }
+  .tablet .polaroid { width: 170px; height: 200px; }
+  .tablet .qr svg { width: 170px; height: 170px; }
+  .host { background: var(--cream-2); padding: 22px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .hrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px; background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(19, 37, 55, .06); }
+  .hrow b, .hnotif b { display: block; font-size: 19px; line-height: 1.2; }
+  .hrow small, .hnotif small { font-size: 16px; color: var(--muted); }
+  .switch { width: 40px; height: 24px; border-radius: 99px; background: var(--sand); position: relative; flex-shrink: 0; }
+  .switch.on { background: var(--teal); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 19px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .pill-ok { font-size: 12px; font-weight: 800; color: var(--teal); background: var(--mint-soft); padding: 3px 9px; border-radius: 99px; }
+  .hnotif { padding: 14px 12px; background: var(--ink); border-radius: 14px; }
+  .hnotif b { color: #fff; }
+  .hnotif small { color: var(--mint); }
+  .phone .scr-gal { padding: 22px 12px 12px; }
+  .phone .app-title { font-size: 21px; white-space: nowrap; }
+  .host .app-title { margin-bottom: 0; }
+
+  /* ── 8 · Temps réel ── */
+  .rt { display: grid; grid-template-columns: 1fr 300px 1.5fr; gap: 50px; align-items: center; }
+  .rt-src { display: grid; gap: 12px; }
+  .rt-src .col-t { margin-bottom: 4px; }
+  .ev { padding: 14px 20px; border-radius: 16px; background: var(--cream-2); border: 1px solid var(--sand); font-size: 22px; font-weight: 700; }
+  .rt-hub { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 34px 20px; background: var(--ink); color: #fff; border-radius: 28px; box-shadow: 0 0 0 3px var(--coral), var(--shadow); text-align: center; }
+  .rt-hub b { font-size: 32px; }
+  .rt-hub::before, .rt-hub::after { content: ""; position: absolute; top: 50%; width: 50px; height: 3px; background: repeating-linear-gradient(90deg, rgba(19, 37, 55, .35) 0 8px, transparent 8px 16px); }
+  .rt-hub::before { right: 100%; }
+  .rt-hub::after { left: 100%; }
+  .ws { font-size: 19px; font-weight: 800; padding: 6px 14px; border-radius: 10px; background: var(--coral); }
+  .rt-out { display: grid; gap: 26px; }
+  .out { padding: 22px 26px; border-radius: 24px; background: var(--mint-soft); border: 1px solid var(--mint); }
+  .out .col-t { color: var(--teal); margin-bottom: 12px; }
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .strip span { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; }
+  .strip .new { box-shadow: 0 0 0 4px var(--coral); }
+  .out-notif { background: var(--cream-2); border-color: var(--sand); }
+  .out-notif .col-t { color: #85462f; }
+  .feed { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .nt { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: #fff; font-size: 20px; line-height: 1.25; box-shadow: var(--shadow-sm); }
+  .nt b { display: block; }
+  .nt small { color: var(--muted); font-size: 16px; }
+  .ic { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; background: var(--mint-soft); color: var(--teal); font-weight: 800; font-size: 22px; }
+  .ic.sun { background: var(--cream); color: var(--wood); }
+  .note { margin-top: 14px; font-size: 20px; color: var(--ink-light); font-weight: 600; }
+
+  /* ── 9 · Back-office ── */
+  .bo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 80px; align-items: center; }
+  .rule-card { background: var(--cream-2); color: var(--ink); border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); }
+  .rc-bar { display: flex; align-items: center; gap: 8px; padding: 16px 22px; background: var(--sand); }
+  .rc-bar i { width: 13px; height: 13px; border-radius: 50%; background: var(--coral); }
+  .rc-bar i:nth-child(2) { background: var(--sun); }
+  .rc-bar i:nth-child(3) { background: var(--teal); }
+  .rc-bar span { margin-left: 12px; font-size: 17px; font-weight: 700; color: var(--ink-light); }
+  .rc-body { padding: 34px; display: grid; gap: 18px; }
+  .rc-name { font-size: 32px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+  .on-badge { font-size: 16px; font-weight: 800; color: var(--teal); background: var(--mint-soft); padding: 4px 12px; border-radius: 99px; letter-spacing: .04em; }
+  .rc-line { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .rc-k { width: 100px; font-size: 18px; font-weight: 800; letter-spacing: .1em; color: var(--teal); }
+  .chip { font-size: 23px; font-weight: 700; padding: 10px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--sand); }
+  .chip.c { background: var(--terracotta-soft); border-color: rgba(236, 92, 70, .35); color: var(--terracotta); }
+  .bo-list { list-style: none; display: grid; gap: 34px; }
+  .bo-list li { padding-left: 26px; border-left: 4px solid var(--mint); }
+  .bo-list b { display: block; font-size: 30px; color: #fff; letter-spacing: -.015em; }
+  .bo-list span { display: block; font-size: 23px; color: rgba(255, 250, 241, .75); margin-top: 6px; }
+
+  /* ── 10 · RGPD ── */
+  .pcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .pcards article { padding: 38px; background: var(--mint-soft); border: 1px solid var(--mint); border-radius: 28px; }
+  .pcards article:nth-child(2) { background: var(--cream-2); border-color: var(--sand); }
+  .k { font-size: 17px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+  .pcards article:nth-child(2) .k { color: #85462f; }
+  .pcards h3 { font-size: 34px; margin: 10px 0 20px; }
+  .pcards ul { padding-left: 24px; display: grid; gap: 14px; font-size: 23px; line-height: 1.45; color: var(--ink-light); }
+  .pcards b { color: var(--ink); }
+
+  /* ── 11 · Démo ── */
+  .demo { list-style: none; display: grid; gap: 24px; }
+  .demo li { display: grid; grid-template-columns: 84px 560px 1fr; align-items: center; gap: 30px; padding: 30px 36px; border-radius: 26px; background: var(--paper); border: 1px solid var(--sand); }
+  .dn { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; background: var(--coral); color: #fff; font-size: 40px; font-weight: 800; }
+  .demo h3 { font-size: 38px; }
+  .flowline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .flowline span { font-size: 23px; font-weight: 700; padding: 10px 18px; border-radius: 99px; background: var(--mint-soft); color: var(--teal); }
+  .flowline span + span::before { content: "→"; margin-right: 12px; color: var(--coral); font-weight: 800; }
+
+  /* ── 12 · Merci ── */
+  .end { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .end-h { font-size: 120px; margin-top: 40px; }
+  .urls { list-style: none; display: flex; gap: 24px; margin-top: 64px; }
+  .urls li { padding: 24px 34px; border-radius: 24px; background: var(--paper); border: 1px solid var(--sand); }
+  .urls span { display: block; font-size: 18px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .urls b { font-size: 32px; letter-spacing: -.02em; color: var(--terracotta); }
+  .end .t-author { justify-content: center; }
+
+  /* ── Impression : une diapositive par page ── */
+  @media print {
+    .deck { position: static; overflow: visible; }
+    .stage { position: static; transform: none; width: 1920px; height: auto; }
+    .slide, .deck.is-js .slide {
+      position: relative;
+      visibility: visible;
+      break-after: page;
+      page-break-after: always;
+      break-inside: avoid;
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .ui { display: none; }
+
+    /* Les ombres et flous s'impriment en rectangles gris dans certains lecteurs PDF :
+       on garde seulement les contours nets */
+    .blob { display: none; }
+    .frame, .card, .notif, .stack i, .node.dark, .device, .rule-card, .polaroid, .hrow, .nt, .lamp-ic span { box-shadow: none; }
+    .card, .nt, .hrow { border: 1px solid var(--sand); }
+    .polaroid { border: 1px solid var(--sand); }
+    .node.api, .rt-hub { box-shadow: 0 0 0 3px var(--coral); }
+    .scr { box-shadow: 0 0 0 10px #0d151d; }
+    .qr svg { box-shadow: 0 0 0 5px #fff; }
+    .count { text-shadow: none; }
+  }
+</style>
