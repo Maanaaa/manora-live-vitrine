@@ -38,7 +38,6 @@ await page.pdf({ path: 'docs/soutenance/manora-live-soutenance.pdf', width: '192
 Dans `src/config.ts` :
 
 - `contactEmail` : l'adresse de réservation
-- `demoVideo` : la vidéo de démonstration (ex. `/demo-manora-live.mp4` déposée dans `public/`). Vide, la section affiche un encart « bientôt disponible ».
 
 ## Déploiement
 
@@ -59,7 +58,7 @@ Ensuite, chaque fusion sur `main` redéploie le site.
 
 ## Vidéo de démonstration
 
-Déposer le fichier dans `public/` (ex. `public/demo-manora-live.mp4`) puis renseigner `demoVideo: '/demo-manora-live.mp4'` dans `src/config.ts`. Tant que c'est vide, la section affiche « bientôt disponible ».
+`public/demo-manora-live.mp4` : la vidéo de présentation (1 min 19, 1920 × 1080, voix off Oktavia de clip.okto.it), animée avec Remotion dans `video-promo/`. Image d'attente : `public/demo-manora-live-poster.jpg`, tirée de la vidéo. Les deux chemins sont réglés dans `src/config.ts` (`demoVideo`, `demoPoster`) ; `demoVideo` vide réaffiche l'encart « bientôt disponible ».
 
 ## Lighthouse
 

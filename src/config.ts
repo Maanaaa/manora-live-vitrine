@@ -8,5 +8,7 @@ export const site = {
    * Vidéo de démonstration : chemin dans /public (ex. '/demo-manora-live.mp4')
    * ou URL. Laisser vide pour afficher l'encart « bientôt disponible ».
    */
-  demoVideo: '',
+  demoVideo: '/demo-manora-live.mp4',
+  /** Image affichée avant la lecture de la vidéo (dans /public). */
+  demoPoster: '/demo-manora-live-poster.jpg',
 };

@@ -10,9 +10,9 @@ import poster from '../assets/photobooth-manora-mariage.jpg';
       <h2 class="h2 split">La borne <span class="serif">en action.</span></h2>
     </div>
 
-    <div class="screen">
+    <div class:list={["screen", { "has-video": site.demoVideo }]}>
       {site.demoVideo ? (
-        <video controls preload="metadata" playsinline poster={poster.src}>
+        <video controls preload="none" playsinline poster={site.demoPoster || poster.src} aria-label="Vidéo de présentation de Manora Live, 1 minute 19">
           <source src={site.demoVideo} type="video/mp4" />
         </video>
       ) : (
@@ -46,7 +46,7 @@ import poster from '../assets/photobooth-manora-mariage.jpg';
     transform: scale(calc(.86 + min(var(--p) * 2, 1) * .14));
     transition: transform .1s linear;
   }
-  video { width: 100%; height: 100%; object-fit: cover; }
+  video { width: 100%; height: 100%; object-fit: contain; display: block; }
 
   .placeholder { position: relative; width: 100%; height: 100%; }
   .placeholder :global(.poster) {
@@ -113,7 +113,7 @@ import poster from '../assets/photobooth-manora-mariage.jpg';
   .timecode { position: absolute; top: 20px; right: 22px; font-family: var(--mono); font-size: 13px; color: rgba(255, 255, 255, .8); }
 
   @media (max-width: 600px) {
-    .screen { aspect-ratio: 4 / 5; }
+    .screen:not(.has-video) { aspect-ratio: 4 / 5; }
     .rec, .timecode { top: 14px; font-size: 11px; }
   }
 </style>
