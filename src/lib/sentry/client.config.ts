@@ -11,6 +11,7 @@ Sentry.init({
   environment,
   // Rien n'est envoyé depuis un poste de développement.
   enabled: environment !== 'development',
+  integrations: [Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] })],
   tracesSampleRate: 0.1,
   // Transactions classiques : GlitchTip traite les transactions, pas les spans envoyés en continu (mode « stream » par défaut).
   traceLifecycle: 'static',
