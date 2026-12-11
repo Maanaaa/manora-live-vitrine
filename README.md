@@ -56,6 +56,10 @@ Mise en service (une fois) :
 
 Ensuite, chaque fusion sur `main` redéploie le site.
 
+## Suivi des erreurs
+
+Les erreurs du navigateur partent dans GlitchTip (`https://monitor.theo-manya.fr`, intégration `@sentry/astro`, réglages dans `src/lib/sentry/`), sans adresse IP, cookies ni paramètres d'URL. Rien n'est envoyé en local (`localhost`, adresses privées) ; aucun jeton n'est nécessaire au build. Détails dans l'[ADR 0002](docs/adr/0002-suivi-des-erreurs.md).
+
 ## Vidéo de démonstration
 
 `public/demo-manora-live.mp4` : la vidéo de présentation (1 min 19, 1920 × 1080, voix off Oktavia de clip.okto.it), animée avec Remotion dans `video-promo/`. Image d'attente : `public/demo-manora-live-poster.jpg`, tirée de la vidéo. Les deux chemins sont réglés dans `src/config.ts` (`demoVideo`, `demoPoster`) ; `demoVideo` vide réaffiche l'encart « bientôt disponible ».
